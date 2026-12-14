@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal club</title>
+<meta name="description" content="Post and vote on papers for the bi-weekly journal club. The person who posts a paper leads its discussion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#182b49;--gold:#ffcd00;--bg:#f4f6f9;--card:#fff;--ink:#182b49;--mute:#5b6b82;--line:#dbe2ec;--link:#00629b}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1424;--card:#14213a;--ink:#e9eef6;--mute:#9fb0c8;--line:#25365a;--link:#ffcd00}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
+a{color:var(--link)}
+button,input,textarea{font:inherit}
+input,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:var(--navy);font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.small{min-height:36px;padding:0 12px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--navy);color:#fff;padding:24px 0 40px;position:relative;overflow:hidden;border-bottom:6px solid var(--gold)}
+header svg.sky{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;position:relative}
+.top h1{font-size:clamp(28px,4.5vw,44px);font-weight:800}
+.top p{margin:4px 0 0;color:#c4cfe0}
+.me{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.me label{font-size:14px;color:#c4cfe0;margin:0}
+.me input{width:220px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:44px}
+.me input::placeholder{color:#8fa0bb}
+.me small{flex-basis:100%;color:#8fa0bb;font-size:13px}
+.next{position:relative;margin-top:28px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;align-items:center}
+.date{border-left:4px solid var(--gold);padding-left:16px}
+.date b{display:block;font-family:Archivo;font-size:clamp(34px,6vw,56px);line-height:1;color:var(--gold)}
+.date span{color:#c4cfe0;font-size:15px}
+.feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:20px 22px}
+.feat .lab{font-size:14px;color:var(--gold);font-weight:600}
+.feat h2{font-size:clamp(22px,3vw,30px);margin:6px 0 8px;color:#fff}
+.feat h2 a{color:inherit;text-decoration-color:rgba(255,205,0,.5)}
+.feat .lead{font-size:17px}
+.feat .lead strong{color:var(--gold)}
+.feat .meta{color:#c4cfe0;font-size:14px;margin-top:4px}
+.feat .ghost{color:#fff;border-color:rgba(255,255,255,.3)}
+@media(max-width:640px){.next{grid-template-columns:1fr;gap:16px}.me,.me input{width:100%}}
+
+main{padding:32px 0 48px}
+.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h2{font-size:22px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 16px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.opt{font-weight:400;color:var(--mute)}
+textarea{min-height:84px;resize:vertical}
+.msg{font-size:14px;color:var(--mute);min-height:20px;margin-top:10px}
+
+.listhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.listhead h2{font-size:clamp(24px,3vw,32px)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+ol.papers{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.paper{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.paper.lead1{border:2px solid var(--gold)}
+.vote{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.vote b{font-family:Archivo;font-size:22px;line-height:1}
+.vote span{font-size:12px;color:var(--mute)}
+.vote[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.vote[aria-pressed=true] span{color:var(--navy)}
+div.vote{cursor:default}
+.paper h3{font-size:18px;font-weight:700}
+.paper h3 a{color:inherit}
+.auth{font-size:14px;margin-top:4px}
+.by{font-size:14px;color:var(--mute);margin-top:4px}
+.by strong{color:var(--ink);font-weight:600}
+.note{margin:8px 0 0;font-size:15px;border-left:3px solid var(--gold);padding-left:10px}
+.paper details{margin-top:8px;font-size:15px}
+.paper summary{cursor:pointer;color:var(--link);font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+.paper details p{margin:4px 0 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gold);color:var(--navy);margin-left:6px;vertical-align:2px}
+.empty{color:var(--mute);padding:24px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+details.admin{margin-top:32px}
+details.admin>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+</style>
+</head>
+<body>
+<header>
+  <svg class="sky" id="sky" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Journal club</h1><p>Post a paper, vote, and the poster leads the discussion.</p></div>
+      <div class="me"><label for="myName">Your name</label><input id="myName" maxlength="60" placeholder="Pick a name" autocomplete="nickname"><small>Use the same name each time to keep your votes.</small></div>
+    </div>
+    <div class="next">
+      <div class="date"><b id="nextDate">—</b><span id="nextMeta">Loading…</span></div>
+      <div class="feat" id="feat"><div class="lab">Up next</div><h2>Loading…</h2></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cols">
+    <section class="panel" aria-labelledby="postH">
+      <h2 id="postH">Suggest a paper</h2>
+      <p class="hint">Paste the link and the title, authors and abstract are filled in for you. You lead the discussion if it's picked.</p>
+      <form id="form">
+        <label for="fUrl">Link (arXiv, ADS or DOI)</label>
+        <input id="fUrl" type="url" required placeholder="https://arxiv.org/abs/…">
+        <label for="fTitle">Title <span class="opt">(only if it isn't found)</span></label>
+        <input id="fTitle" maxlength="300" placeholder="Leave blank to fill from the link">
+        <label for="fNote">Why read it? <span class="opt">(optional)</span></label>
+        <textarea id="fNote" maxlength="800" placeholder="A sentence or two for the group"></textarea>
+        <div style="margin-top:16px"><button class="btn" type="submit" id="fBtn">Post paper</button></div>
+        <div class="msg" id="msg" role="status"></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="listH">
+      <div class="listhead">
+        <h2 id="listH">Proposed papers</h2>
+        <div class="tabs" role="group" aria-label="Show">
+          <button class="btn ghost small" data-tab="open" aria-pressed="true" type="button">Proposed</button>
+          <button class="btn ghost small" data-tab="done" aria-pressed="false" type="button">Archive</button>
+        </div>
+      </div>
+      <div class="msg" id="lmsg" role="status" style="margin:0 0 8px"></div>
+      <ol class="papers" id="list"><li class="empty">Loading papers…</li></ol>
+    </section>
+  </div>
+
+  <details class="admin panel" id="admin">
+    <summary>Organizers</summary>
+    <form id="codeForm" class="grid3">
+      <div><label for="code">Organizer code</label><input id="code" type="password" autocomplete="off"></div>
+      <div style="align-self:end"><button class="btn" type="submit">Unlock</button></div>
+    </form>
+    <form id="sForm" class="grid3" hidden>
+      <div><label for="sDate">First session date</label><input id="sDate" type="date" required></div>
+      <div><label for="sTime">Time</label><input id="sTime" maxlength="40" placeholder="e.g. Thu 3:00 pm"></div>
+      <div><label for="sPlace">Room or link</label><input id="sPlace" maxlength="120" placeholder="e.g. room or Zoom"></div>
+      <div style="align-self:end"><button class="btn" type="submit">Save schedule</button></div>
+    </form>
+    <form id="cForm" class="grid3" hidden style="margin-top:20px;padding-top:8px;border-top:1px solid var(--line)">
+      <div><label for="cWhich">Clean up</label>
+        <select id="cWhich" style="width:100%;min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+          <option value="open">Proposals posted before</option>
+          <option value="done">Archived sessions before</option>
+          <option value="all">Both, before</option>
+        </select></div>
+      <div><label for="cDate">Date</label><input id="cDate" type="date" required></div>
+      <div style="align-self:end"><button class="btn" type="submit" id="cBtn">Remove</button></div>
+    </form>
+    <p class="hint" id="adminHint" style="margin-top:12px">Organizers can schedule, archive and remove papers. Sessions repeat every two weeks from the first session date.</p>
+  </details>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+// Paste the Web app URL from Apps Script (Deploy > Manage deployments) here:
+const API='https://script.google.com/macros/s/AKfycbyIviRVpzv45YvkYGOFR89bfFVip0M_0kL7oxTR9yLUZDjoZdYGbFJ8_tW9T17By-MG/exec';
+async function call(fn,...args){
+  if(!/^https:\/\/script\.google\.com\//.test(API))throw new Error('This page isn’t connected yet: set API at the top of the script.');
+  const r=fn==='getState'
+    ?await fetch(API+'?action=getState')
+    :await fetch(API,{method:'POST',body:JSON.stringify({action:fn,args})}); // plain-text body avoids a CORS preflight
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'Something went wrong.');
+  return j.data;
+}
+
+const sky=$('#sky');
+const drawSky=()=>{const w=sky.clientWidth,h=sky.clientHeight;let s='',x=7;const r=()=>(x=(x*9301+49297)%233280)/233280;
+for(let i=0;i<140;i++){const R=r()<.06?2.2:r()*1.1+.3;const g=r()<.15;s+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${R.toFixed(2)}" fill="${g?'#ffcd00':'#fff'}" opacity="${(.35+r()*.6).toFixed(2)}"/>`}
+sky.setAttribute('viewBox',`0 0 ${w} ${h}`);sky.innerHTML=s};
+const skyObs=new ResizeObserver(drawSky);skyObs.observe(sky);
+
+const nameIn=$('#myName');
+try{nameIn.value=localStorage.getItem('jc-name')||''}catch(e){}
+const key=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const myName=()=>nameIn.value.trim();
+nameIn.addEventListener('input',()=>{try{localStorage.setItem('jc-name',myName())}catch(e){}render()});
+const needName=m=>{if(myName())return false;nameIn.focus();m.textContent='Pick a name at the top first.';return true};
+
+let papers=[],cfg={},tab='open',code='',loaded=false,busy=0;
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=String(s||'').split('-').map(Number);return a?new Date(a,b-1,c):null};
+const fmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const fmtLong=d=>d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function nextSession(){const a=parse(cfg.anchor);if(!a)return null;const t=new Date();t.setHours(0,0,0,0);if(t<=a)return a;const k=Math.ceil((t-a)/864e5/14);const d=new Date(a);d.setDate(d.getDate()+k*14);return d}
+
+const count=p=>p.voters.length;
+const iVoted=p=>!!myName()&&p.voters.some(v=>key(v)===key(myName()));
+function shortAuthors(a){if(!a)return'';const l=a.split(/;\s*/).filter(Boolean);return l.length>4?l.slice(0,3).join(', ')+' et al.':l.join(', ')}
+function titleH(p,tag){const u=safeUrl(p.url);return `<${tag}>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}</${tag}>`}
+const ranked=()=>papers.filter(p=>p.status==='open').sort((a,b)=>count(b)-count(a)||a.created-b.created);
+
+function renderHeader(){
+  const d=nextSession();
+  $('#nextDate').textContent=d?fmt(d):'TBD';
+  $('#nextMeta').textContent=d?[fmtLong(d),cfg.time,cfg.place].filter(Boolean).join(' · '):'Schedule not set yet.';
+  const sched=papers.filter(p=>p.status==='next').sort((a,b)=>String(a.session).localeCompare(String(b.session)))[0];
+  const open=ranked(),feat=$('#feat');
+  if(sched){
+    feat.innerHTML=`<div class="lab">Scheduled${sched.session?' for '+esc(fmt(parse(sched.session))):''}</div>${titleH(sched,'h2')}
+    <div class="lead">Led by <strong>${esc(sched.name)}</strong></div>${sched.authors?`<div class="meta">${esc(shortAuthors(sched.authors))}</div>`:''}
+    ${code?`<div class="acts"><button class="btn small" data-act="done" data-id="${esc(sched.id)}">Mark discussed</button><button class="btn ghost small" data-act="open" data-id="${esc(sched.id)}">Back to proposals</button><button class="btn ghost small" data-act="remove" data-id="${esc(sched.id)}">Remove</button></div>`:''}`;
+  }else if(open.length&&count(open[0])>0){
+    const p=open[0],c=count(p);
+    feat.innerHTML=`<div class="lab">Leading the vote · ${c} vote${c===1?'':'s'}</div>${titleH(p,'h2')}
+    <div class="lead">Would be led by <strong>${esc(p.name)}</strong></div>${p.authors?`<div class="meta">${esc(shortAuthors(p.authors))}</div>`:''}
+    ${code?`<div class="acts"><button class="btn small" data-act="sched" data-id="${esc(p.id)}">Lock in for next session</button></div>`:''}`;
+  }else{
+    feat.innerHTML='<div class="lab">Up next</div><h2>No paper yet</h2><div class="lead">Post one and get the votes going.</div>';
+  }
+}
+
+function renderList(){
+  if(!loaded)return;
+  const L=$('#list');
+  let rows;
+  if(tab==='open'){rows=ranked();$('#listH').textContent='Proposed papers'}
+  else{rows=papers.filter(p=>p.status==='done').sort((a,b)=>String(b.session).localeCompare(String(a.session)));$('#listH').textContent='Archive'}
+  if(!rows.length){L.innerHTML=`<li class="empty">${tab==='open'?'No proposals yet. Be the first to suggest a paper.':'Nothing discussed yet.'}</li>`;return}
+  const openIds=[...L.querySelectorAll('details[open]')].map(d=>d.dataset.id);
+  L.innerHTML=rows.map((p,i)=>{
+    const c=count(p),on=iVoted(p),top=tab==='open'&&i===0&&c>0,mine=!!myName()&&key(p.name)===key(myName());
+    const vote=tab==='open'
+      ?`<button class="vote" data-act="vote" data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="${c} votes, ${on?'remove your vote':'vote'}"><b>${c}</b><span>${on?'voted':'vote'}</span></button>`
+      :`<div class="vote" aria-hidden="true"><b style="font-size:15px">${esc(p.session?fmt(parse(p.session)):'—')}</b></div>`;
+    const acts=[];
+    if(code&&tab==='open')acts.push(`<button class="btn small" data-act="sched" data-id="${esc(p.id)}">Schedule next</button>`);
+    if(code&&tab==='done')acts.push(`<button class="btn ghost small" data-act="open" data-id="${esc(p.id)}">Reopen</button>`);
+    if(code)acts.push(`<button class="btn ghost small" data-act="remove" data-id="${esc(p.id)}">Remove</button>`);
+    else if(mine&&tab==='open')acts.push(`<button class="btn ghost small" data-act="withdraw" data-id="${esc(p.id)}">Withdraw</button>`);
+    return `<li class="paper${top?' lead1':''}">${vote}<div>
+      ${titleH(p,'h3').replace('</h3>',top?'<span class="tag">Leading</span></h3>':'</h3>')}
+      ${p.authors?`<div class="auth">${esc(shortAuthors(p.authors))}</div>`:''}
+      <div class="by">${tab==='done'?'Led by':'Posted by'} <strong>${esc(p.name)}</strong>${p.created?' · '+esc(fmt(new Date(p.created))):''}${tab==='open'&&c?' · votes: '+esc(p.voters.join(', ')):''}</div>
+      ${p.note?`<p class="note">${esc(p.note)}</p>`:''}
+      ${p.abstract?`<details data-id="${esc(p.id)}"${openIds.includes(p.id)?' open':''}><summary>Abstract</summary><p>${esc(p.abstract)}</p></details>`:''}
+      ${acts.length?`<div class="acts">${acts.join('')}</div>`:''}
+    </div></li>`}).join('');
+}
+// cleanup preview, mirroring the server's rule
+function when(p){if(p.status==='done'&&parse(p.session))return parse(p.session).getTime();return p.created||0}
+function cleanupMatches(){
+  const d=parse($('#cDate').value);if(!d)return[];
+  const w=$('#cWhich').value,st=w==='open'?['open']:w==='done'?['done']:['open','done'];
+  return papers.filter(p=>st.includes(p.status)&&when(p)<d.getTime());
+}
+function renderCleanup(){
+  const b=$('#cBtn');if(!b||b.dataset.armed)return;
+  const n=cleanupMatches().length;
+  b.textContent=$('#cDate').value?`Remove ${n} paper${n===1?'':'s'}`:'Remove';
+  b.disabled=!!$('#cDate').value&&n===0;
+}
+function render(){renderHeader();renderList();renderCleanup()}
+function apply(s){papers=s.papers||[];cfg=s.config||{};loaded=true;
+  if(cfg.anchor&&!$('#sDate').value){$('#sDate').value=cfg.anchor;$('#sTime').value=cfg.time||'';$('#sPlace').value=cfg.place||''}
+  render()}
+
+async function refresh(){if(busy)return;try{apply(await call('getState'))}catch(e){if(!loaded){$('#list').innerHTML='<li class="empty"></li>';$('#list li').textContent=/connected/.test(e.message)?e.message:'Couldn’t load papers. Try reloading.';$('#nextMeta').textContent=''}}}
+refresh();
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()}));
+
+const lmsg=$('#lmsg');
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const id=b.dataset.id,act=b.dataset.act,p=papers.find(x=>x.id===id);
+  lmsg.textContent='';
+  if((act==='remove'||act==='withdraw')&&!b.dataset.armed){const t=b.textContent;b.dataset.armed='1';b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},4000);return}
+  busy++;
+  try{
+    if(act==='vote'){
+      if(needName(lmsg)){busy--;return}
+      if(p){if(iVoted(p))p.voters=p.voters.filter(v=>key(v)!==key(myName()));else p.voters=[...p.voters,myName()];render()}
+      apply(await call('toggleVote',myName(),id));
+    }else if(act==='withdraw'){
+      apply(await call('withdraw',myName(),id));
+    }else{
+      const d=nextSession();
+      apply(await call('organize',code,act,id,act==='sched'&&d?ymd(d):''));
+    }
+  }catch(err){lmsg.textContent=err.message;busy=0;refresh()}
+  busy=Math.max(0,busy-1);
+});
+
+const msg=$('#msg');
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();msg.textContent='';
+  if(needName(msg))return;
+  const url=$('#fUrl').value.trim();
+  if(!safeUrl(url)){msg.textContent='Links need to start with https://';return}
+  $('#fBtn').disabled=true;msg.textContent='Reading the link and posting…';busy++;
+  try{
+    apply(await call('addPaper',{name:myName(),url,title:$('#fTitle').value.trim(),note:$('#fNote').value.trim()}));
+    e.target.reset();msg.textContent='Posted. You’re down as discussion lead if it’s picked.';
+    if(tab!=='open')document.querySelector('[data-tab=open]').click();
+  }catch(err){msg.textContent=err.message;if(/title/i.test(err.message))$('#fTitle').focus()}
+  busy=Math.max(0,busy-1);$('#fBtn').disabled=false;
+});
+
+$('#codeForm').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('#code').value;
+  try{if(await call('checkCode',c)){code=c;$('#codeForm').hidden=true;$('#sForm').hidden=false;$('#cForm').hidden=false;$('#adminHint').textContent='Unlocked on this page. Schedule, archive and remove buttons now show on each paper.';render()}
+      else $('#adminHint').textContent='That code didn’t match.'}
+  catch(err){$('#adminHint').textContent=err.message}
+});
+$('#cWhich').addEventListener('change',renderCleanup);
+$('#cDate').addEventListener('input',renderCleanup);
+$('#cForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=$('#cBtn'),n=cleanupMatches().length;if(!n)return;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent=`Tap again to remove ${n}`;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;renderCleanup()}},4000);return}
+  delete b.dataset.armed;b.disabled=true;busy++;
+  try{const s=await call('cleanup',code,$('#cWhich').value,$('#cDate').value);apply(s);$('#adminHint').textContent=`Removed ${s.removed} paper${s.removed===1?'':'s'} and their votes.`}
+  catch(err){$('#adminHint').textContent=err.message}
+  busy=Math.max(0,busy-1);renderCleanup();
+});
+$('#sForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{apply(await call('saveConfig',code,{anchor:$('#sDate').value,time:$('#sTime').value.trim(),place:$('#sPlace').value.trim()}));$('#adminHint').textContent='Schedule saved.'}
+  catch(err){$('#adminHint').textContent=err.message}
+});
+}
+</script>
+</body>
+</html>
